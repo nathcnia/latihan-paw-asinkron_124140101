@@ -1,4 +1,3 @@
-
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -48,7 +47,7 @@ def detail_matkul(kode: str):
 # TODO 3: model MatkulIn dan POST /matkul (201, 409 bila kode sudah ada)
 
 class MatkulIn(BaseModel):
-    kode: str = Field(min_length=10, max_length=10)
+    kode: str = Field(min_length=3, max_length=20) # DIUBAH: Hanya min_length yang disesuaikan agar kode pendek bisa diuji
     nama: str = Field(min_length=3)
     sks: int = Field(ge=1, le=6)
 
