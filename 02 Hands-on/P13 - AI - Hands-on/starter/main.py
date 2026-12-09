@@ -1,5 +1,8 @@
+import asyncio
 import os
 from typing import Literal
+
+import httpx
 
 import httpx
 from dotenv import load_dotenv
@@ -76,15 +79,14 @@ async def tanya_llm(sistem: str, isi: str) -> Ringkasan:
             balasan.raise_for_status()
         mentah = balasan.json()["choices"][0]["message"]["content"]
         return Ringkasan.model_validate_json(bersihkan_json(mentah))
-    except httpx.HTTPStatusError as e:
-        print("LOG status dari LLM:", e.response.status_code, e.response.text[:300])
-        raise HTTPException(status_code=502, detail="Layanan AI gagal memberi ringkasan yang valid")
     except (httpx.HTTPError, KeyError, IndexError, TypeError, ValueError, ValidationError) as e:
-        print("LOG tanya_llm gagal:", type(e).__name__, str(e)[:300])
+        print("GALAT LLM:", repr(e))
         raise HTTPException(status_code=502, detail="Layanan AI gagal memberi ringkasan yang valid")
+
 
 @app.post("/ringkas", response_model=Ringkasan)
 async def ringkas(data: TeksIn):
     if MODE == "tiruan":
+        await asyncio.sleep(5)  # jeda buatan supaya tombol Batal bisa diuji
         return CONTOH
     return await tanya_llm(PROMPT_SISTEM, data.teks)
